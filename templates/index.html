@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Products — Order Buddy{% endblock %}
+{% block content %}
+<section class="hello">
+  <span class="mascot">
+    <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M23 25 C23 13 41 13 41 25" stroke="#8A5A2E" stroke-width="4.5" stroke-linecap="round" />
+      <rect x="13" y="23" width="38" height="33" rx="11" fill="#F2A23E" />
+      <circle cx="26" cy="37" r="2.7" fill="#FBF5EC" /><circle cx="38" cy="37" r="2.7" fill="#FBF5EC" />
+      <path d="M26 44 Q32 50 38 44" stroke="#FBF5EC" stroke-width="3" stroke-linecap="round" fill="none" />
+    </svg>
+  </span>
+  <div class="copy">
+    <h2 class="speech">Hey — I am Order Buddy.</h2>
+    <p>Pick something from the shelf and I will keep the order tidy from cart to receipt.{% if products %} {{ products|length }} {{ "thing" if products|length == 1 else "things" }} on the shelf today.{% endif %}</p>
+  </div>
+</section>
+
+<h1>Products</h1>
+<p class="sub">Everything in the catalog, ready to order.</p>
+
+{% set palette = ['#8A5A2E', '#EC6A4D', '#F2A23E', '#B0532F', '#D9892A'] %}
+<div class="grid">
+  {% for product in products %}
+  {% set words = product.name.split() %}
+  {% set mono = (words[0][0] ~ words[1][0]) if words|length > 1 else product.name[:2] %}
+  <article class="product">
+    <div class="glyph" style="background: {{ palette[loop.index0 % palette|length] }}">{{ mono|upper }}</div>
+    <h3>{{ product.name }}</h3>
+    <div class="price">${{ "%.2f"|format(product.price_cents / 100) }}</div>
+    {% if "stock" in product %}
+    <span class="stock {{ 'low' if product.stock < 50 }}">{{ product.stock }} in stock</span>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('web.order_form') }}">Add to order</a>
+  </article>
+  {% else %}
+  <p class="muted">The catalog is empty.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Orders — Order Buddy{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+<p class="sub">Every order Buddy has logged.</p>
+
+{% if orders %}
+<div class="receipt">
+  <table class="orders">
+    <thead>
+      <tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td class="oid">#{{ order.id }}</td>
+        <td>
+          {% for item in order["items"] %}{{ item.quantity }} &times; #{{ item.product_id }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </td>
+        <td class="total">${{ "%.2f"|format(order.total_cents / 100) }}</td>
+        <td><span class="badge {{ order.status }}">{{ order.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No orders yet. <a href="{{ url_for('web.order_form') }}">Place the first one.</a></p>
+{% endif %}
+{% endblock %}
